@@ -8,7 +8,7 @@ int main()
 {
     std::filesystem::path dataDir = DataPathResolver::ResolveDataDirectory();
     SampleRepository sampleRepository(dataDir / "samples.json");
-    OrderRepository orderRepository;
+    OrderRepository orderRepository(dataDir / "orders.json");
     ConsoleView view;
     AppController controller(sampleRepository, orderRepository, view);
 

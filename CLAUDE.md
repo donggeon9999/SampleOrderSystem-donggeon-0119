@@ -65,3 +65,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **고객명은 빈 문자열이면 오류 처리**한다 (시료명 검증과 동일한 패턴).
 - **"주문 승인/거절" 메뉴는 이번 Phase에서 목록 조회까지만 노출**한다. 메인 메뉴에는 통합된 `[2] 주문`만 추가하고, 하위 서브메뉴에는 `[1] 주문 접수`, `[2] 접수된 주문 목록`만 표시한다 — "메인 메뉴에는 실제로 구현된 기능만 노출한다"는 원칙에 따라 승인/거절 항목은 해당 로직이 만들어지는 Phase 6/8에서 추가한다.
 - `FindByStatus(OrderStatus)`는 조회 전용이므로 `const Order*`를 반환한다 (`SampleRepository::FindByNameKeyword`와 동일한 의도).
+
+## Phase 5 설계 확정 사항 (`docs/design/phase5.md`)
+
+- **`Order`에는 두 종류의 생성자가 공존**한다: 기존 4-인자 생성자(`orderId`/`sampleId`/`customerName`/`quantity`)는 신규 주문 접수 전용으로 항상 `status = RESERVED`, `orderedAt = 현재시각`으로 초기화한다. **JSON 로드(재구성) 전용**으로 6-인자 생성자(`status`/`orderedAt`을 추가로 받음)를 사용해, 파일에 저장되어 있던 상태와 접수시각을 그대로 복원한다 (덮어쓰지 않는다).
+- **`OrderRepository`는 `SampleRepository`와 완전히 동일한 파일 영속성 패턴**을 따른다: `explicit OrderRepository(std::filesystem::path filePath)` 생성자, `Load()`/`Save()` 분리, `Add()` 직후 즉시 저장, 로드된 데이터의 최대 주문번호+1부터 채번 복구(`RecoverNextOrderNumberFromLoadedData`).
+- **데이터 파일 위치는 `data/orders.json`**이며 `Util/DataPathResolver::ResolveDataDirectory()`를 그대로 재사용한다. 파일이 없으면 빈 목록으로 시작, 손상된 경우 경고 출력 후 빈 목록으로 진행한다 (Phase 3의 `samples.json` 정책과 동일 — 백업/복구는 다루지 않음).
+- **`Util/OrderJsonUtil`은 `Util/SampleJsonUtil`과 동일한 스타일**(외부 라이브러리 없는 수제 파서/직렬화기, 고정 스키마)로 작성한다. `status` 필드는 문자열로 저장하며 기존 `OrderStatus.h`의 `ToString`/`OrderStatusFromString`을 그대로 재사용한다 (별도 변환 로직을 새로 만들지 않는다).
+- **상태를 변경하는 로직(Phase 6~8의 승인/거절)이 추가될 때는 반드시 `Save()`를 다시 호출**해 파일에 반영해야 한다 — `Add()`의 즉시-저장 원칙을 상태 변경에도 동일하게 적용한다.

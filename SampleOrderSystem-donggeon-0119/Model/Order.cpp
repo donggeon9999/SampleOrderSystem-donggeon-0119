@@ -27,6 +27,17 @@ Order::Order(std::string orderId, std::string sampleId, std::string customerName
 {
 }
 
+Order::Order(std::string orderId, std::string sampleId, std::string customerName, int quantity,
+             OrderStatus status, std::string orderedAt)
+    : orderId(std::move(orderId))
+    , sampleId(std::move(sampleId))
+    , customerName(std::move(customerName))
+    , quantity(quantity)
+    , status(status)
+    , orderedAt(std::move(orderedAt))
+{
+}
+
 const std::string& Order::GetOrderId() const
 {
     return orderId;
