@@ -147,6 +147,7 @@
     <ClCompile Include="Util\DataPathResolver.cpp" />
     <ClCompile Include="Util\SampleJsonUtil.cpp" />
     <ClCompile Include="Util\OrderJsonUtil.cpp" />
+    <ClCompile Include="Util\TimeUtil.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Model\OrderStatus.h" />
@@ -159,6 +160,7 @@
     <ClInclude Include="Util\DataPathResolver.h" />
     <ClInclude Include="Util\SampleJsonUtil.h" />
     <ClInclude Include="Util\OrderJsonUtil.h" />
+    <ClInclude Include="Util\TimeUtil.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

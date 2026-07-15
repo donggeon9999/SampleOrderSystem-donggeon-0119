@@ -17,6 +17,7 @@
     <RootNamespace>SampleOrderSystemdonggeon0119Tests</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgTriplet>x64-windows-static-md</VcpkgTriplet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
@@ -60,6 +61,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <OptimizeReferences>false</OptimizeReferences>
       <AdditionalDependencies>gtest_main.lib;gmock_main.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -85,7 +87,18 @@
   </ItemDefinitionGroup>
 
   <ItemGroup>
-    <ClCompile Include="SampleTests.cpp" />
+    <ClCompile Include="Phase1Tests.cpp" />
+    <ClCompile Include="Phase2Tests.cpp" />
+    <ClCompile Include="Phase3Tests.cpp" />
+    <ClCompile Include="Phase4Tests.cpp" />
+    <ClCompile Include="Phase5Tests.cpp" />
+    <ClCompile Include="Phase6Tests.cpp" />
+    <ClCompile Include="Phase7Tests.cpp" />
+    <ClCompile Include="Phase8Tests.cpp" />
+    <ClCompile Include="Phase9Tests.cpp" />
+    <ClCompile Include="Phase10Tests.cpp" />
+    <ClCompile Include="Phase11Tests.cpp" />
+    <ClCompile Include="Phase12Tests.cpp" />
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\Sample.cpp" />
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\SampleRepository.cpp" />
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\Order.cpp" />
@@ -94,6 +107,7 @@
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\DataPathResolver.cpp" />
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\SampleJsonUtil.cpp" />
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\OrderJsonUtil.cpp" />
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\TimeUtil.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

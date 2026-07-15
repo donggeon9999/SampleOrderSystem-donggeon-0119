@@ -11,7 +11,8 @@ public:
 
     // JSON 로드(재구성) 전용: 저장되어 있던 status/orderedAt을 그대로 복원
     Order(std::string orderId, std::string sampleId, std::string customerName, int quantity,
-          OrderStatus status, std::string orderedAt);
+          OrderStatus status, std::string orderedAt,
+          int requiredProductionQuantity = -1, std::string productionStartedAt = "");
 
     const std::string& GetOrderId() const;
     const std::string& GetSampleId() const;
@@ -21,6 +22,12 @@ public:
     void SetStatus(OrderStatus status);
     const std::string& GetOrderedAt() const;
 
+    // 생산 큐 처리용 (Phase 9)
+    int GetRequiredProductionQuantity() const;         // -1 = 아직 계산 안 됨
+    void SetRequiredProductionQuantity(int quantity);
+    const std::string& GetProductionStartedAt() const; // "" = 아직 head였던 적 없음
+    void SetProductionStartedAt(std::string timestamp);
+
 private:
     std::string orderId;
     std::string sampleId;
@@ -28,4 +35,6 @@ private:
     int quantity;
     OrderStatus status;
     std::string orderedAt;
+    int requiredProductionQuantity = -1;
+    std::string productionStartedAt;
 };

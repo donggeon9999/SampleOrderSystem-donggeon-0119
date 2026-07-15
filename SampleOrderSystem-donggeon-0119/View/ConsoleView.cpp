@@ -1,4 +1,5 @@
 ﻿#include "ConsoleView.h"
+#include <algorithm>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -11,6 +12,8 @@ void ConsoleView::ShowMainMenu()
     std::cout << "[1] 시료 관리\n";
     std::cout << "[2] 주문\n";
     std::cout << "[3] 생산 라인\n";
+    std::cout << "[4] 출고 처리\n";
+    std::cout << "[5] 모니터링\n";
     std::cout << "[0] 종료\n";
     std::cout << "선택 > ";
 }
@@ -141,7 +144,7 @@ void ConsoleView::PrintSampleRow(const Sample& sample)
 void ConsoleView::ShowOrderMenu()
 {
     std::cout << "\n[주문]\n";
-    std::cout << "[1] 주문 접수  [2] 접수된 주문 목록  [3] 주문 승인  [0] 뒤로\n";
+    std::cout << "[1] 주문 접수  [2] 접수된 주문 목록  [3] 주문 승인  [4] 주문 거절  [0] 뒤로\n";
     std::cout << "선택 > ";
 }
 
@@ -242,6 +245,34 @@ void ConsoleView::ShowOrderProducing(const Order& order, const Sample& sample)
         << ", 부족 수량: " << shortage << "\n";
 }
 
+std::string ConsoleView::PromptOrderIdToReject()
+{
+    std::cout << "거절할 주문ID > ";
+    std::string orderId;
+    std::getline(std::cin, orderId);
+    return orderId;
+}
+
+void ConsoleView::ShowOrderRejected(const Order& order)
+{
+    std::cout << "\n주문 거절 완료. 주문ID: " << order.GetOrderId()
+        << ", 상태: " << ToString(order.GetStatus()) << "\n";
+}
+
+std::string ConsoleView::PromptOrderIdToRelease()
+{
+    std::cout << "출고할 주문ID > ";
+    std::string orderId;
+    std::getline(std::cin, orderId);
+    return orderId;
+}
+
+void ConsoleView::ShowOrderReleased(const Order& order)
+{
+    std::cout << "\n출고 완료. 주문ID: " << order.GetOrderId()
+        << ", 상태: " << ToString(order.GetStatus()) << "\n";
+}
+
 void ConsoleView::ShowProductionQueue(const std::vector<const Order*>& queue)
 {
     std::cout << "\n생산 대기 큐 (총 " << queue.size() << "건, FIFO 순)\n";
@@ -255,4 +286,91 @@ void ConsoleView::ShowProductionQueue(const std::vector<const Order*>& queue)
     {
         PrintOrderRow(*order);
     }
+}
+
+void ConsoleView::ShowProductionStatus(const Order& head, const Sample& sample,
+    double elapsedMinutes, double totalMinutes, const std::vector<const Order*>& waitingQueue)
+{
+    double remaining = (std::max)(0.0, totalMinutes - elapsedMinutes);
+    std::cout << "\n[현재 처리 중] 주문ID: " << head.GetOrderId()
+        << ", 시료ID: " << sample.GetId()
+        << ", 실 생산량: " << head.GetRequiredProductionQuantity()
+        << ", 생산 시작 시각: " << head.GetProductionStartedAt()
+        << ", 경과 시간: " << elapsedMinutes << "분"
+        << ", 필요 시간: " << totalMinutes << "분"
+        << ", 남은 시간: " << remaining << "분\n";
+
+    std::cout << "\n[대기 중] (총 " << waitingQueue.size() << "건)\n";
+    if (waitingQueue.empty())
+    {
+        std::cout << "대기 중인 주문이 없습니다.\n";
+        return;
+    }
+    PrintOrderTableHeader();
+    for (const auto* order : waitingQueue)
+    {
+        PrintOrderRow(*order);
+    }
+}
+
+void ConsoleView::ShowMonitoringMenu()
+{
+    std::cout << "\n[모니터링]\n";
+    std::cout << "[1] 주문량 확인  [2] 재고량 확인  [0] 뒤로\n";
+    std::cout << "선택 > ";
+}
+
+int ConsoleView::ReadMonitoringMenuChoice()
+{
+    return ReadMenuChoice();
+}
+
+void ConsoleView::ShowOrderStatusGroup(const std::string& statusLabel, const std::vector<const Order*>& orders)
+{
+    std::cout << "\n[상태: " << statusLabel << "] (총 " << orders.size() << "건)\n";
+    if (orders.empty())
+    {
+        std::cout << "해당 상태의 주문이 없습니다.\n";
+        return;
+    }
+    PrintOrderTableHeader();
+    for (const auto* order : orders)
+    {
+        PrintOrderRow(*order);
+    }
+}
+
+void ConsoleView::ShowStockLevelReport(const std::vector<StockLevelInfo>& rows)
+{
+    std::cout << "\n재고량 확인 (총 " << rows.size() << "종)\n";
+    if (rows.empty())
+    {
+        std::cout << "등록된 시료가 없습니다.\n";
+        return;
+    }
+    PrintStockLevelTableHeader();
+    for (const auto& row : rows)
+    {
+        PrintStockLevelRow(row);
+    }
+}
+
+void ConsoleView::PrintStockLevelTableHeader()
+{
+    std::cout << std::left
+        << std::setw(8) << "ID"
+        << std::setw(22) << "이름"
+        << std::setw(8) << "재고"
+        << std::setw(10) << "대기수량"
+        << std::setw(8) << "상태" << "\n";
+}
+
+void ConsoleView::PrintStockLevelRow(const StockLevelInfo& row)
+{
+    std::cout << std::left
+        << std::setw(8) << row.sampleId
+        << std::setw(22) << row.sampleName
+        << std::setw(8) << row.stock
+        << std::setw(10) << row.pendingQuantity
+        << std::setw(8) << row.statusLabel << "\n";
 }

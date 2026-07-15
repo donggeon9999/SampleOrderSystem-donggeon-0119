@@ -20,8 +20,15 @@ private:
     void HandleCreateOrder();
     void HandleListReservedOrders();
     void HandleApproveOrder();
+    void HandleRejectOrder();
+    void HandleReleaseOrder();
 
     void HandleProductionQueue();
+    void ProcessProductionQueue();
+
+    void HandleMonitoringMenu();
+    void HandleOrderVolumeMonitoring();
+    void HandleStockLevelMonitoring();
 
     SampleRepository& sampleRepository;
     OrderRepository& orderRepository;

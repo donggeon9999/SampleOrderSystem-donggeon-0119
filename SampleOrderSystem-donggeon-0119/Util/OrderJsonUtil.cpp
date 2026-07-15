@@ -112,6 +112,8 @@ namespace OrderJsonUtil
             std::optional<double> quantity;
             std::optional<std::string> status;
             std::optional<std::string> orderedAt;
+            std::optional<double> requiredProductionQuantity;
+            std::optional<std::string> productionStartedAt;
 
             SkipWhitespace(text, pos);
             while (pos < text.size() && text[pos] != '}')
@@ -124,7 +126,7 @@ namespace OrderJsonUtil
                 SkipWhitespace(text, pos);
 
                 if (key == "orderId" || key == "sampleId" || key == "customerName" ||
-                    key == "status" || key == "orderedAt")
+                    key == "status" || key == "orderedAt" || key == "productionStartedAt")
                 {
                     std::string value;
                     if (!ParseString(text, pos, value))
@@ -135,16 +137,18 @@ namespace OrderJsonUtil
                     else if (key == "sampleId") sampleId = value;
                     else if (key == "customerName") customerName = value;
                     else if (key == "status") status = value;
-                    else orderedAt = value;
+                    else if (key == "orderedAt") orderedAt = value;
+                    else productionStartedAt = value;
                 }
-                else if (key == "quantity")
+                else if (key == "quantity" || key == "requiredProductionQuantity")
                 {
                     double value = 0.0;
                     if (!ParseNumber(text, pos, value))
                     {
                         return false;
                     }
-                    quantity = value;
+                    if (key == "quantity") quantity = value;
+                    else requiredProductionQuantity = value;
                 }
                 else
                 {
@@ -169,8 +173,11 @@ namespace OrderJsonUtil
                 return false; // 필수 필드 누락
             }
 
+            // requiredProductionQuantity/productionStartedAt은 선택 필드다 (Phase 9 이전 파일과의 하위 호환).
             outOrder = Order(*orderId, *sampleId, *customerName, static_cast<int>(*quantity),
-                OrderStatusFromString(*status), *orderedAt);
+                OrderStatusFromString(*status), *orderedAt,
+                requiredProductionQuantity ? static_cast<int>(*requiredProductionQuantity) : -1,
+                productionStartedAt ? *productionStartedAt : "");
             return true;
         }
     }
@@ -188,7 +195,9 @@ namespace OrderJsonUtil
             oss << "    \"customerName\": \"" << EscapeString(order.GetCustomerName()) << "\",\n";
             oss << "    \"quantity\": " << order.GetQuantity() << ",\n";
             oss << "    \"status\": \"" << ToString(order.GetStatus()) << "\",\n";
-            oss << "    \"orderedAt\": \"" << EscapeString(order.GetOrderedAt()) << "\"\n";
+            oss << "    \"orderedAt\": \"" << EscapeString(order.GetOrderedAt()) << "\",\n";
+            oss << "    \"requiredProductionQuantity\": " << order.GetRequiredProductionQuantity() << ",\n";
+            oss << "    \"productionStartedAt\": \"" << EscapeString(order.GetProductionStartedAt()) << "\"\n";
             oss << "  }" << (i + 1 < orders.size() ? "," : "") << "\n";
         }
         oss << "]\n";

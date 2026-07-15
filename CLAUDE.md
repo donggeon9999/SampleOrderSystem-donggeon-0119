@@ -90,3 +90,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **재고 충분/부족 케이스의 결과 출력은 별도 함수로 분리**한다: `ShowOrderApproved`(재고 충분 → `CONFIRMED`)와 `ShowOrderProducing`(재고 부족 → `PRODUCING`)를 구분해 사용자에게 서로 다른 상태 전환임을 명확히 알린다.
 - **"생산 라인" 메뉴는 서브메뉴 없이 메인 메뉴 `[3]`에서 곧바로 대기 큐 목록만 출력**하고 메인 메뉴로 복귀한다 (`시료 조회`와 동일한 "조회 후 즉시 복귀" 패턴). 큐 목록 표는 기존 `PrintOrderTableHeader`/`PrintOrderRow`를 그대로 재사용해 주문 목록과 포맷을 공유한다. Phase 9에서 "현재 처리 중" 화면이 추가되면 그때 서브메뉴로 확장한다.
 - **Phase 7 완료 후 추가 개발 없이 사용자가 직접 검토한다.** 검토가 끝나기 전까지 Phase 8 이후 작업을 임의로 진행하지 않는다.
+
+## Phase 8 설계 확정 사항 (`docs/design/phase8.md`)
+
+- **"주문" 메뉴에 `[4] 주문 거절` 추가**: `RESERVED` 상태 주문만 즉시 `REJECTED`로 전환한다. 재고/수량 검증은 전혀 하지 않는다 (PRD/PLAN에 별도 조건이 없음).
+- **거절 대상 지정 방식은 승인(Phase 6)과 완전히 동일한 패턴**을 따른다: `RESERVED` 목록을 먼저 보여준 뒤 주문ID를 타이핑으로 직접 입력받는다 (`PromptOrderIdToReject`).
+- **이미 처리된 주문 또는 존재하지 않는 주문ID로 거절 시도 시**: 승인 처리(`HandleApproveOrder`)와 동일한 문구 "이미 처리되었거나 존재하지 않는 주문입니다."를 그대로 재사용한다 — 승인/거절 두 흐름의 오류 메시지를 일관되게 유지하기 위함.
+- **`Model`/`OrderRepository`에 신규 메서드를 추가하지 않는다.** 기존 `Order* FindById()`, `Order::SetStatus()`, `OrderRepository::Save()` 조합만으로 충분하다.
+- **[[testing-setup.md]]에서 정한 "Phase 7부터 단위 테스트 병행" 정책을 이번 Phase에서 처음 실행한다.** `OrderStatus`(`ToString`/`OrderStatusFromString`의 `REJECTED` 왕복)와 `Order::SetStatus`만 순수 로직으로 테스트하고, 콘솔/파일 I/O가 섞인 `AppController`/`OrderRepository` 왕복 테스트는 이번에도 제외한다 (수동 테스트로만 확인). Phase 7 구현 시점에 테스트가 반영되지 않았던 격차는 이번 Phase 범위 밖으로 두고 손대지 않는다.
+- **Phase 8 완료 후 추가 개발 없이 사용자가 직접 검토한다.** 검토가 끝나기 전까지 Phase 9 이후 작업을 임의로 진행하지 않는다.
+
+## Phase 9 설계 확정 사항 (`docs/design/phase9.md`)
+
+- **실 생산량은 승인 시점에 계산해 `Order`에 저장**한다. `AppController::HandleApproveOrder()`가 `RemoveStock()` 실패로 `PRODUCING` 전환하는 순간 `부족분 = quantity - stock`(차감 전 값)을 구하고 `requiredProductionQuantity = ceil(부족분/yieldRate)`를 확정해 저장한다. 이후 생산 완료 시 이 저장된 값을 그대로 재고에 더하며, 완료 시점에 수율을 다시 적용하지 않는다.
+- **생산 시작 시각(`productionStartedAt`)은 해당 주문이 큐의 head가 되는 순간에만 기록**한다. 기본값은 빈 문자열("아직 head였던 적 없음")이며, 한 번 채워지면 그 주문이 `CONFIRMED`로 완료될 때까지 고정된다.
+- **큐 진행/완료 판정(`AppController::ProcessProductionQueue()`)은 세 지점에서 호출**한다: `Run()` 시작 시(재시작 캐치업), `HandleProductionQueue()` 진입 시(화면 최신화), `HandleApproveOrder()` 진입 시(생산 완료로 늘어난 재고를 새 승인 판단에 반영). 별도 백그라운드 타이머는 두지 않고 "접근하는 시점에 검사"하는 방식을 따른다 (PLAN.md 명시 사항).
+- **구버전 `orders.json`(신규 필드 없는 기존 `PRODUCING` 주문)과의 하위 호환**: `OrderJsonUtil::Deserialize`가 `requiredProductionQuantity`/`productionStartedAt`을 선택적 필드로 처리해 없으면 각각 `-1`/`""`로 채운다. `ProcessProductionQueue()`가 `-1`을 발견하면 현재 재고 기준으로 근사 계산해 그 자리에서 확정한다 (별도 마이그레이션 도구 없음).
+- **`Util/TimeUtil`을 신규 도입**한다 (`NowTimestamp()`, `MinutesBetween(from, to)`). 기존 `Order.cpp`의 익명 네임스페이스 `CurrentTimestamp()`는 제거하고 `TimeUtil::NowTimestamp()`로 교체한다 — 이후 Phase(13 실시간 대시보드, 14 더미 데이터 생성)에서도 재사용 가능한 범용 유틸로 설계했다.
+- **Phase 9 완료 후 추가 개발 없이 사용자가 직접 검토한다.** 검토가 끝나기 전까지 Phase 10 이후 작업을 임의로 진행하지 않는다.
+
+## Phase 10 설계 확정 사항 (`docs/design/phase10.md`)
+
+- **출고 처리는 메인 메뉴 `[4]`에 바로 둔다** (주문 서브메뉴에 넣지 않음). 생산 라인(`[3]`)과 동일하게 단일 동작이라 하위 메뉴가 불필요하다고 판단.
+- **대상 지정/오류 메시지는 승인·거절과 동일한 패턴**: `CONFIRMED` 목록을 먼저 보여준 뒤 주문ID를 입력받고, 대상이 아니면 "이미 처리되었거나 존재하지 않는 주문입니다."로 통합 처리한다.
+- **`HandleReleaseOrder()` 진입 시에도 `ProcessProductionQueue()`를 먼저 호출**해, 방금 생산 완료로 `CONFIRMED`가 된 주문도 출고 목록에 즉시 나타나게 한다.
+- **출고는 재고를 다루지 않는다** — `Sample` 조회/검증 없이 상태 전환(`CONFIRMED → RELEASE`)과 저장만 수행한다.
+
+## Phase 11 설계 확정 사항 (`docs/design/phase11.md`)
+
+- **"모니터링"은 메인 메뉴 `[5]`에 서브메뉴로 구성**한다 (`[1] 주문량 확인  [0] 뒤로`). Phase 12에서 `[2] 재고량 확인`이 바로 추가될 예정이라, 생산 라인/출고 처리(단일 동작이라 서브메뉴 없음)와 달리 처음부터 서브메뉴로 만든다.
+- **주문량 확인은 `RESERVED → PRODUCING → CONFIRMED → RELEASE` 순으로 상태별 건수+목록을 표시**하고, `REJECTED`는 화면에 아예 노출하지 않는다 (건수/목록 모두 제외, 별도 안내 문구도 없음).
+- **`HandleOrderVolumeMonitoring()` 진입 시에도 `ProcessProductionQueue()`를 먼저 호출**해 최신 상태를 반영한다 (Phase 9~10과 동일한 관례).
+
+## Phase 12 설계 확정 사항 (`docs/design/phase12.md`)
+
+- **대기 수량 집계는 `OrderRepository`에 전용 메서드를 추가하지 않고 `AppController`에서 `GetAll()`을 순회**해 직접 계산한다. `sampleId` + 상태(`RESERVED`/`CONFIRMED`/`PRODUCING`) 조합 조회는 이 화면에서만 쓰이는 일회성 로직이라 리포지토리에 특수 메서드를 얹지 않는다.
+- **여유/부족/고갈 판정은 반드시 "여유 → 부족 → 고갈" 순서로 검사**한다. `재고 ≥ 대기수량` 조건이 "재고 0, 대기수량 0"인 경계값을 자연스럽게 "여유"로 흡수하므로 별도 예외 처리를 추가하지 않는다.
+- **표시용 데이터는 `StockLevelInfo`라는 작은 구조체(`View/ConsoleView.h`)로 전달**한다. 영속화되는 도메인 모델이 아닌 순수 view-model이므로 `Model/`이 아니라 `View/`에 둔다.

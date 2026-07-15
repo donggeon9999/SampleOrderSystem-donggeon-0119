@@ -60,6 +60,9 @@
     <ClCompile Include="Util\OrderJsonUtil.cpp">
       <Filter>Util</Filter>
     </ClCompile>
+    <ClCompile Include="Util\TimeUtil.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Model\OrderStatus.h">
@@ -90,6 +93,9 @@
       <Filter>Util</Filter>
     </ClInclude>
     <ClInclude Include="Util\OrderJsonUtil.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\TimeUtil.h">
       <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>

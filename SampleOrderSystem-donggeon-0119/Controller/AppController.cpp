@@ -1,4 +1,7 @@
 ﻿#include "AppController.h"
+#include "../Util/TimeUtil.h"
+#include <algorithm>
+#include <cmath>
 
 AppController::AppController(SampleRepository& sampleRepository, OrderRepository& orderRepository, ConsoleView& view)
     : sampleRepository(sampleRepository)
@@ -9,6 +12,8 @@ AppController::AppController(SampleRepository& sampleRepository, OrderRepository
 
 void AppController::Run()
 {
+    ProcessProductionQueue();
+
     while (true)
     {
         view.ShowMainMenu();
@@ -25,6 +30,14 @@ void AppController::Run()
         else if (choice == 3)
         {
             HandleProductionQueue();
+        }
+        else if (choice == 4)
+        {
+            HandleReleaseOrder();
+        }
+        else if (choice == 5)
+        {
+            HandleMonitoringMenu();
         }
         else if (choice == 0)
         {
@@ -124,6 +137,10 @@ void AppController::HandleOrderMenu()
         {
             HandleApproveOrder();
         }
+        else if (choice == 4)
+        {
+            HandleRejectOrder();
+        }
         else if (choice == 0)
         {
             return;
@@ -171,6 +188,7 @@ void AppController::HandleListReservedOrders()
 
 void AppController::HandleApproveOrder()
 {
+    ProcessProductionQueue();
     HandleListReservedOrders();
 
     std::string orderId = view.PromptOrderIdToApprove();
@@ -188,14 +206,18 @@ void AppController::HandleApproveOrder()
         return;
     }
 
-    if (!sample->RemoveStock(order->GetQuantity()))
+    int shortage = order->GetQuantity() - sample->GetStock();
+    if (shortage > 0)
     {
+        int required = static_cast<int>(std::ceil(shortage / sample->GetYieldRate()));
+        order->SetRequiredProductionQuantity(required);
         order->SetStatus(OrderStatus::PRODUCING);
         orderRepository.Save();
         view.ShowOrderProducing(*order, *sample);
         return;
     }
 
+    sample->RemoveStock(order->GetQuantity());
     sampleRepository.Save();
     order->SetStatus(OrderStatus::CONFIRMED);
     orderRepository.Save();
@@ -203,8 +225,188 @@ void AppController::HandleApproveOrder()
     view.ShowOrderApproved(*order, *sample);
 }
 
+void AppController::HandleRejectOrder()
+{
+    HandleListReservedOrders();
+
+    std::string orderId = view.PromptOrderIdToReject();
+    Order* order = orderRepository.FindById(orderId);
+    if (!order || order->GetStatus() != OrderStatus::RESERVED)
+    {
+        view.ShowError("이미 처리되었거나 존재하지 않는 주문입니다.");
+        return;
+    }
+
+    order->SetStatus(OrderStatus::REJECTED);
+    orderRepository.Save();
+
+    view.ShowOrderRejected(*order);
+}
+
+void AppController::HandleReleaseOrder()
+{
+    ProcessProductionQueue();
+
+    auto confirmed = orderRepository.FindByStatus(OrderStatus::CONFIRMED);
+    view.ShowOrderList(confirmed);
+
+    std::string orderId = view.PromptOrderIdToRelease();
+    Order* order = orderRepository.FindById(orderId);
+    if (!order || order->GetStatus() != OrderStatus::CONFIRMED)
+    {
+        view.ShowError("이미 처리되었거나 존재하지 않는 주문입니다.");
+        return;
+    }
+
+    order->SetStatus(OrderStatus::RELEASE);
+    orderRepository.Save();
+
+    view.ShowOrderReleased(*order);
+}
+
 void AppController::HandleProductionQueue()
 {
+    ProcessProductionQueue();
+
     auto queue = orderRepository.GetProductionQueue();
-    view.ShowProductionQueue(queue);
+    if (queue.empty())
+    {
+        view.ShowProductionQueue(queue);
+        return;
+    }
+
+    const Order* head = queue.front();
+    Sample* sample = sampleRepository.FindById(head->GetSampleId());
+    double totalMinutes = sample->GetAvgProductionTimeMin() * head->GetRequiredProductionQuantity();
+    double elapsedMinutes = TimeUtil::MinutesBetween(head->GetProductionStartedAt(), TimeUtil::NowTimestamp());
+
+    std::vector<const Order*> waiting(queue.begin() + 1, queue.end());
+    view.ShowProductionStatus(*head, *sample, elapsedMinutes, totalMinutes, waiting);
+}
+
+void AppController::ProcessProductionQueue()
+{
+    while (true)
+    {
+        auto queue = orderRepository.GetProductionQueue();
+        if (queue.empty())
+        {
+            return;
+        }
+
+        Order* head = orderRepository.FindById(queue.front()->GetOrderId());
+        Sample* sample = sampleRepository.FindById(head->GetSampleId());
+        if (!sample)
+        {
+            return; // 방어적 처리 (이론상 도달하지 않음)
+        }
+
+        if (head->GetRequiredProductionQuantity() < 0)
+        {
+            int shortage = (std::max)(0, head->GetQuantity() - sample->GetStock());
+            int required = shortage == 0 ? 0
+                : static_cast<int>(std::ceil(shortage / sample->GetYieldRate()));
+            head->SetRequiredProductionQuantity(required);
+            orderRepository.Save();
+        }
+
+        if (head->GetProductionStartedAt().empty())
+        {
+            head->SetProductionStartedAt(TimeUtil::NowTimestamp());
+            orderRepository.Save();
+            return; // 방금 시작했으므로 이번 호출에서는 완료 판정하지 않는다
+        }
+
+        double totalMinutes = sample->GetAvgProductionTimeMin() * head->GetRequiredProductionQuantity();
+        double elapsedMinutes = TimeUtil::MinutesBetween(head->GetProductionStartedAt(), TimeUtil::NowTimestamp());
+
+        if (elapsedMinutes < totalMinutes)
+        {
+            return; // 아직 진행 중
+        }
+
+        sample->AddStock(head->GetRequiredProductionQuantity());
+        sampleRepository.Save();
+        head->SetStatus(OrderStatus::CONFIRMED);
+        orderRepository.Save();
+        // 다음 반복에서 새 head를 다시 조회한다.
+    }
+}
+
+void AppController::HandleMonitoringMenu()
+{
+    while (true)
+    {
+        view.ShowMonitoringMenu();
+        int choice = view.ReadMonitoringMenuChoice();
+
+        if (choice == 1)
+        {
+            HandleOrderVolumeMonitoring();
+        }
+        else if (choice == 2)
+        {
+            HandleStockLevelMonitoring();
+        }
+        else if (choice == 0)
+        {
+            return;
+        }
+        else
+        {
+            view.ShowError("잘못된 선택입니다.");
+        }
+    }
+}
+
+void AppController::HandleOrderVolumeMonitoring()
+{
+    ProcessProductionQueue();
+
+    view.ShowOrderStatusGroup("RESERVED", orderRepository.FindByStatus(OrderStatus::RESERVED));
+    view.ShowOrderStatusGroup("PRODUCING", orderRepository.FindByStatus(OrderStatus::PRODUCING));
+    view.ShowOrderStatusGroup("CONFIRMED", orderRepository.FindByStatus(OrderStatus::CONFIRMED));
+    view.ShowOrderStatusGroup("RELEASE", orderRepository.FindByStatus(OrderStatus::RELEASE));
+}
+
+void AppController::HandleStockLevelMonitoring()
+{
+    ProcessProductionQueue();
+
+    std::vector<StockLevelInfo> rows;
+    for (const auto& sample : sampleRepository.GetAll())
+    {
+        int pending = 0;
+        for (const auto& order : orderRepository.GetAll())
+        {
+            if (order.GetSampleId() != sample.GetId())
+            {
+                continue;
+            }
+            OrderStatus status = order.GetStatus();
+            if (status == OrderStatus::RESERVED || status == OrderStatus::CONFIRMED ||
+                status == OrderStatus::PRODUCING)
+            {
+                pending += order.GetQuantity();
+            }
+        }
+
+        std::string statusLabel;
+        if (sample.GetStock() >= pending)
+        {
+            statusLabel = "여유";
+        }
+        else if (sample.GetStock() > 0)
+        {
+            statusLabel = "부족";
+        }
+        else
+        {
+            statusLabel = "고갈";
+        }
+
+        rows.push_back({sample.GetId(), sample.GetName(), sample.GetStock(), pending, statusLabel});
+    }
+
+    view.ShowStockLevelReport(rows);
 }
