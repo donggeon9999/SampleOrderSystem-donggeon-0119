@@ -38,3 +38,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **시료 ID는 `S-001`부터 자동 채번**한다 (DummyDataGenerator 규칙과 동일). 사용자가 직접 ID를 입력하지 않는다.
 - **메인 메뉴에는 실제로 구현된 기능만 노출**한다. 아직 구현되지 않은 메뉴 항목(주문/모니터링/생산라인/출고 등)은 해당 Phase가 완료되기 전까지 메뉴에 표시하지 않는다.
 - `SampleRepository`의 public 인터페이스(`Add`, `GetAll`, `FindById`)는 Phase 3에서 파일 기반 구현으로 교체될 때도 시그니처를 그대로 유지한다 — `Controller`/`View`가 영향받지 않도록 하기 위함이다.
+
+## Phase 2 설계 확정 사항 (`docs/design/phase2.md`)
+
+- **시료 검색은 대소문자 구분 없이 부분 일치(substring, case-insensitive)** 로 동작한다. 한글 이름뿐 아니라 `GaN`, `SiC` 같은 영문 표기도 있으므로 대소문자를 무시한다.
+- **검색 결과가 없는 것은 오류가 아니라 정상 상황**이다. `ShowError`가 아니라 "검색 결과가 없습니다."라는 안내만 보여준다.
+- **빈 키워드 검색은 별도로 막지 않는다** — 모든 이름이 빈 문자열을 포함하므로 결과적으로 전체 목록과 동일하게 나온다.
+- `SampleRepository::FindByNameKeyword`는 조회 전용이므로 `FindById`(비-const, 재고 변경용)와 달리 **`const Sample*`를 반환**해 데이터를 바꾸지 않는다는 의도를 코드로 드러낸다.
+- `ConsoleView`의 표 출력 로직은 `PrintSampleTableHeader`/`PrintSampleRow` private 헬퍼로 분리해 시료 목록과 검색 결과가 동일한 표 포맷을 공유한다.
