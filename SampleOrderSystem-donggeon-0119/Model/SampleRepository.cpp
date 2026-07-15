@@ -109,6 +109,17 @@ Sample* SampleRepository::FindById(const std::string& id)
     return nullptr;
 }
 
+const std::filesystem::path& SampleRepository::GetFilePath() const
+{
+    return filePath;
+}
+
+void SampleRepository::Reload()
+{
+    Load();
+    RecoverNextSampleNumberFromLoadedData();
+}
+
 std::vector<const Sample*> SampleRepository::FindByNameKeyword(const std::string& keyword) const
 {
     std::vector<const Sample*> result;

@@ -29,6 +29,10 @@ private:
     void HandleMonitoringMenu();
     void HandleOrderVolumeMonitoring();
     void HandleStockLevelMonitoring();
+    void HandleRealtimeDashboard();
+
+    std::vector<StockLevelInfo> BuildStockLevelRows();
+    void RenderMonitoringSnapshot();
 
     SampleRepository& sampleRepository;
     OrderRepository& orderRepository;

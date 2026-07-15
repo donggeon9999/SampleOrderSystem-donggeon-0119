@@ -46,6 +46,9 @@
     <ClCompile Include="Phase12Tests.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Phase13Tests.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\Sample.cpp">
       <Filter>Main</Filter>
     </ClCompile>
@@ -71,6 +74,9 @@
       <Filter>Main</Filter>
     </ClCompile>
     <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\TimeUtil.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\FileWatcher.cpp">
       <Filter>Main</Filter>
     </ClCompile>
   </ItemGroup>

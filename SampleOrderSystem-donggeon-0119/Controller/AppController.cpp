@@ -1,7 +1,11 @@
 ﻿#include "AppController.h"
 #include "../Util/TimeUtil.h"
+#include "../Util/FileWatcher.h"
 #include <algorithm>
 #include <cmath>
+#include <chrono>
+#include <thread>
+#include <conio.h>
 
 AppController::AppController(SampleRepository& sampleRepository, OrderRepository& orderRepository, ConsoleView& view)
     : sampleRepository(sampleRepository)
@@ -348,6 +352,10 @@ void AppController::HandleMonitoringMenu()
         {
             HandleStockLevelMonitoring();
         }
+        else if (choice == 3)
+        {
+            HandleRealtimeDashboard();
+        }
         else if (choice == 0)
         {
             return;
@@ -369,10 +377,8 @@ void AppController::HandleOrderVolumeMonitoring()
     view.ShowOrderStatusGroup("RELEASE", orderRepository.FindByStatus(OrderStatus::RELEASE));
 }
 
-void AppController::HandleStockLevelMonitoring()
+std::vector<StockLevelInfo> AppController::BuildStockLevelRows()
 {
-    ProcessProductionQueue();
-
     std::vector<StockLevelInfo> rows;
     for (const auto& sample : sampleRepository.GetAll())
     {
@@ -407,6 +413,57 @@ void AppController::HandleStockLevelMonitoring()
 
         rows.push_back({sample.GetId(), sample.GetName(), sample.GetStock(), pending, statusLabel});
     }
+    return rows;
+}
 
-    view.ShowStockLevelReport(rows);
+void AppController::HandleStockLevelMonitoring()
+{
+    ProcessProductionQueue();
+    view.ShowStockLevelReport(BuildStockLevelRows());
+}
+
+void AppController::RenderMonitoringSnapshot()
+{
+    view.ShowOrderStatusGroup("RESERVED", orderRepository.FindByStatus(OrderStatus::RESERVED));
+    view.ShowOrderStatusGroup("PRODUCING", orderRepository.FindByStatus(OrderStatus::PRODUCING));
+    view.ShowOrderStatusGroup("CONFIRMED", orderRepository.FindByStatus(OrderStatus::CONFIRMED));
+    view.ShowOrderStatusGroup("RELEASE", orderRepository.FindByStatus(OrderStatus::RELEASE));
+    view.ShowStockLevelReport(BuildStockLevelRows());
+}
+
+void AppController::HandleRealtimeDashboard()
+{
+    FileWatcher sampleWatcher(sampleRepository.GetFilePath());
+    FileWatcher orderWatcher(orderRepository.GetFilePath());
+    sampleWatcher.HasChanged(); // 기준선 설정
+    orderWatcher.HasChanged();  // 기준선 설정
+
+    view.ShowDashboardStarted();
+    ProcessProductionQueue();
+    view.ShowDashboardRefreshed(TimeUtil::NowTimestamp());
+    RenderMonitoringSnapshot();
+
+    while (true)
+    {
+        if (_kbhit())
+        {
+            _getch();
+            break;
+        }
+
+        bool sampleChanged = sampleWatcher.HasChanged();
+        bool orderChanged = orderWatcher.HasChanged();
+        if (sampleChanged || orderChanged)
+        {
+            sampleRepository.Reload();
+            orderRepository.Reload();
+            ProcessProductionQueue();
+            view.ShowDashboardRefreshed(TimeUtil::NowTimestamp());
+            RenderMonitoringSnapshot();
+        }
+
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
+
+    view.ShowDashboardStopped();
 }

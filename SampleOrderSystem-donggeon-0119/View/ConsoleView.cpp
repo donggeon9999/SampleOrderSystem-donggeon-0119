@@ -316,7 +316,7 @@ void ConsoleView::ShowProductionStatus(const Order& head, const Sample& sample,
 void ConsoleView::ShowMonitoringMenu()
 {
     std::cout << "\n[모니터링]\n";
-    std::cout << "[1] 주문량 확인  [2] 재고량 확인  [0] 뒤로\n";
+    std::cout << "[1] 주문량 확인  [2] 재고량 확인  [3] 실시간 대시보드  [0] 뒤로\n";
     std::cout << "선택 > ";
 }
 
@@ -373,4 +373,19 @@ void ConsoleView::PrintStockLevelRow(const StockLevelInfo& row)
         << std::setw(8) << row.stock
         << std::setw(10) << row.pendingQuantity
         << std::setw(8) << row.statusLabel << "\n";
+}
+
+void ConsoleView::ShowDashboardStarted()
+{
+    std::cout << "\n실시간 대시보드를 시작합니다. (아무 키나 누르면 종료)\n";
+}
+
+void ConsoleView::ShowDashboardRefreshed(const std::string& timestamp)
+{
+    std::cout << "\n===== 대시보드 갱신 (" << timestamp << ") =====\n";
+}
+
+void ConsoleView::ShowDashboardStopped()
+{
+    std::cout << "\n실시간 대시보드를 종료합니다.\n";
 }

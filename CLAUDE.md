@@ -127,3 +127,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **대기 수량 집계는 `OrderRepository`에 전용 메서드를 추가하지 않고 `AppController`에서 `GetAll()`을 순회**해 직접 계산한다. `sampleId` + 상태(`RESERVED`/`CONFIRMED`/`PRODUCING`) 조합 조회는 이 화면에서만 쓰이는 일회성 로직이라 리포지토리에 특수 메서드를 얹지 않는다.
 - **여유/부족/고갈 판정은 반드시 "여유 → 부족 → 고갈" 순서로 검사**한다. `재고 ≥ 대기수량` 조건이 "재고 0, 대기수량 0"인 경계값을 자연스럽게 "여유"로 흡수하므로 별도 예외 처리를 추가하지 않는다.
 - **표시용 데이터는 `StockLevelInfo`라는 작은 구조체(`View/ConsoleView.h`)로 전달**한다. 영속화되는 도메인 모델이 아닌 순수 view-model이므로 `Model/`이 아니라 `View/`에 둔다.
+
+## Phase 13 설계 확정 사항 (`docs/design/phase13.md`)
+
+- **변경 감지는 mtime 비교로만 판단**한다 (`Util/FileWatcher`, 내용 해시 비교 없음). 최초 호출은 항상 "변경 없음"으로 취급해 기준선만 세운다.
+- **재로드는 `SampleRepository`/`OrderRepository`에 추가한 `Reload()`(기존 `Load()`+`RecoverNext*NumberFromLoadedData()` 재사용)로 수행**하고, 감시 대상 경로는 신규 `GetFilePath()`로 노출한다. 새 파싱/복구 로직은 만들지 않는다.
+- **폴링 주기는 1초**, `std::this_thread::sleep_for`(`<thread>`/`<chrono>`)를 사용하고 `windows.h`의 `Sleep()`은 쓰지 않는다 (매크로 충돌 회피 관례 유지).
+- **종료는 `<conio.h>`의 `_kbhit()`/`_getch()`로 아무 키 입력이나 감지**한다 (특정 키로 제한하지 않음). Windows 콘솔 앱·v143 고정이라 이식성 문제 없음.
+- **화면은 지우지 않고 "===== 대시보드 갱신 (타임스탬프) =====" 구분선 + Phase 11/12의 기존 뷰 함수를 그대로 이어붙여 출력**한다 (`system("cls")` 등 사용하지 않음).
+- **Phase 12의 재고량 계산 루프를 `BuildStockLevelRows()`로 추출**해 `HandleStockLevelMonitoring()`과 대시보드가 공유한다 (로직 중복 방지).

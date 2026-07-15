@@ -18,6 +18,10 @@ public:
 
     void Save() const;
 
+    // 실시간 대시보드(Phase 13)용: 감시 대상 경로 조회, 외부 변경분 재로드
+    const std::filesystem::path& GetFilePath() const;
+    void Reload();
+
 private:
     std::filesystem::path filePath;
     std::vector<Order> orders;

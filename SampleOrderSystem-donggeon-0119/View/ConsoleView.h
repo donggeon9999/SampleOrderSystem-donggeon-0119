@@ -77,6 +77,11 @@ public:
     void ShowOrderStatusGroup(const std::string& statusLabel, const std::vector<const Order*>& orders);
     void ShowStockLevelReport(const std::vector<StockLevelInfo>& rows);
 
+    // 실시간 대시보드
+    void ShowDashboardStarted();
+    void ShowDashboardRefreshed(const std::string& timestamp);
+    void ShowDashboardStopped();
+
 private:
     // 시료 목록/검색 결과가 공유하는 표 출력 헬퍼
     void PrintSampleTableHeader();

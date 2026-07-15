@@ -110,6 +110,17 @@ Order* OrderRepository::FindById(const std::string& orderId)
     return nullptr;
 }
 
+const std::filesystem::path& OrderRepository::GetFilePath() const
+{
+    return filePath;
+}
+
+void OrderRepository::Reload()
+{
+    Load();
+    RecoverNextOrderNumberFromLoadedData();
+}
+
 std::vector<const Order*> OrderRepository::GetProductionQueue() const
 {
     std::vector<const Order*> queue = FindByStatus(OrderStatus::PRODUCING);

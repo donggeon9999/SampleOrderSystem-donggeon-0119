@@ -10,22 +10,12 @@
     "productionStartedAt": "2026-07-15 17:24:47"
   },
   {
-    "orderId": "O-002",
+    "orderId": "O-999",
     "sampleId": "S-001",
-    "customerName": "gg",
-    "quantity": 10,
-    "status": "REJECTED",
-    "orderedAt": "2026-07-15 16:49:00",
-    "requiredProductionQuantity": -1,
-    "productionStartedAt": ""
-  },
-  {
-    "orderId": "O-003",
-    "sampleId": "S-001",
-    "customerName": "ag",
-    "quantity": 10,
-    "status": "REJECTED",
-    "orderedAt": "2026-07-15 16:50:14",
+    "customerName": "dashboard-test",
+    "quantity": 3,
+    "status": "RESERVED",
+    "orderedAt": "2026-07-15 19:00:00",
     "requiredProductionQuantity": -1,
     "productionStartedAt": ""
   }
