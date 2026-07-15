@@ -13,6 +13,9 @@ public:
     const std::vector<Sample>& GetAll() const;
     Sample* FindById(const std::string& id);
 
+    // 이름에 keyword가 대소문자 무시하고 포함되는 시료들을 반환한다 (조회 전용이므로 const 포인터)
+    std::vector<const Sample*> FindByNameKeyword(const std::string& keyword) const;
+
 private:
     std::vector<Sample> samples;
     int nextSampleNumber = 1;

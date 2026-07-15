@@ -24,4 +24,13 @@ public:
     void ShowSampleRegistered(const Sample& sample);
     void ShowSampleList(const std::vector<Sample>& samples);
     void ShowError(const std::string& message);
+
+    // 시료 검색
+    std::string PromptSearchKeyword();
+    void ShowSampleSearchResults(const std::vector<const Sample*>& results, const std::string& keyword);
+
+private:
+    // 시료 목록/검색 결과가 공유하는 표 출력 헬퍼
+    void PrintSampleTableHeader();
+    void PrintSampleRow(const Sample& sample);
 };

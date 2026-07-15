@@ -43,6 +43,10 @@ void AppController::HandleSampleMenu()
         {
             HandleListSample();
         }
+        else if (choice == 3)
+        {
+            HandleSearchSample();
+        }
         else if (choice == 0)
         {
             return;
@@ -83,4 +87,11 @@ void AppController::HandleRegisterSample()
 void AppController::HandleListSample()
 {
     view.ShowSampleList(sampleRepository.GetAll());
+}
+
+void AppController::HandleSearchSample()
+{
+    std::string keyword = view.PromptSearchKeyword();
+    auto results = sampleRepository.FindByNameKeyword(keyword);
+    view.ShowSampleSearchResults(results, keyword);
 }
