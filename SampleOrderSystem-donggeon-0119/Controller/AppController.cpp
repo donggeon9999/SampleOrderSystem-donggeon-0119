@@ -22,6 +22,10 @@ void AppController::Run()
         {
             HandleOrderMenu();
         }
+        else if (choice == 3)
+        {
+            HandleProductionQueue();
+        }
         else if (choice == 0)
         {
             break;
@@ -186,7 +190,9 @@ void AppController::HandleApproveOrder()
 
     if (!sample->RemoveStock(order->GetQuantity()))
     {
-        view.ShowError("재고가 부족합니다. 생산 큐 등록 기능은 Phase 7에서 지원됩니다.");
+        order->SetStatus(OrderStatus::PRODUCING);
+        orderRepository.Save();
+        view.ShowOrderProducing(*order, *sample);
         return;
     }
 
@@ -195,4 +201,10 @@ void AppController::HandleApproveOrder()
     orderRepository.Save();
 
     view.ShowOrderApproved(*order, *sample);
+}
+
+void AppController::HandleProductionQueue()
+{
+    auto queue = orderRepository.GetProductionQueue();
+    view.ShowProductionQueue(queue);
 }

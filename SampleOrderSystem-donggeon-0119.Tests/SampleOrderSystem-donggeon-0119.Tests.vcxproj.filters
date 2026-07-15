@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="소스 파일">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Main">
+      <UniqueIdentifier>{2b2b2b2b-0001-4000-8000-000000000001}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="SampleTests.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\Sample.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\SampleRepository.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\Order.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\OrderRepository.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Model\OrderStatus.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\DataPathResolver.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\SampleJsonUtil.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+    <ClCompile Include="..\SampleOrderSystem-donggeon-0119\Util\OrderJsonUtil.cpp">
+      <Filter>Main</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

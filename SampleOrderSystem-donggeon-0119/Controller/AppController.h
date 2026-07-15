@@ -21,6 +21,8 @@ private:
     void HandleListReservedOrders();
     void HandleApproveOrder();
 
+    void HandleProductionQueue();
+
     SampleRepository& sampleRepository;
     OrderRepository& orderRepository;
     ConsoleView& view;

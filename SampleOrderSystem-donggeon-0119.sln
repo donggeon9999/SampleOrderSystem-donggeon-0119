@@ -5,6 +5,8 @@ VisualStudioVersion = 17.13.35919.96 d17.13
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SampleOrderSystem-donggeon-0119", "SampleOrderSystem-donggeon-0119\SampleOrderSystem-donggeon-0119.vcxproj", "{DE97CF66-30A2-4755-AAD2-651FEF5ADE3A}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SampleOrderSystem-donggeon-0119.Tests", "SampleOrderSystem-donggeon-0119.Tests\SampleOrderSystem-donggeon-0119.Tests.vcxproj", "{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -21,6 +23,12 @@ Global
 		{DE97CF66-30A2-4755-AAD2-651FEF5ADE3A}.Release|x64.Build.0 = Release|x64
 		{DE97CF66-30A2-4755-AAD2-651FEF5ADE3A}.Release|x86.ActiveCfg = Release|Win32
 		{DE97CF66-30A2-4755-AAD2-651FEF5ADE3A}.Release|x86.Build.0 = Release|Win32
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Debug|x64.ActiveCfg = Debug|x64
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Debug|x64.Build.0 = Debug|x64
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Debug|x86.ActiveCfg = Debug|x64
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Release|x64.ActiveCfg = Release|x64
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Release|x64.Build.0 = Release|x64
+		{E8E8FE32-35E2-4DAE-B49E-2775EA5DEEDB}.Release|x86.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -82,3 +82,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **재고가 부족하면**: `Sample::RemoveStock(quantity)`가 반환하는 `false`를 그대로 활용해 재고/주문 상태를 변경하지 않고 오류 메시지만 띄운다 ("생산 큐 등록 기능은 Phase 7에서 지원됩니다"). **이 분기는 Phase 7에서 생산 큐 등록 + `PRODUCING` 전환 로직으로 통째로 교체될 예정**이다.
 - **이미 처리된 주문(= `RESERVED`가 아닌 주문) 또는 존재하지 않는 주문ID로 승인 시도 시**: "이미 처리되었거나 존재하지 않는 주문입니다." 오류로 통합 처리한다 (사용자 입장에서 둘 다 "지금 승인할 수 없는 주문"이라는 점이 동일하기 때문).
 - 시료를 찾을 수 없는 경우(이론상 도달하지 않음 — 시료 삭제 기능 없음)도 방어적으로 오류 처리한다.
+
+## Phase 7 설계 확정 사항 (`docs/design/phase7.md`)
+
+- **재고 부족 시 승인 처리**: `Sample::RemoveStock`이 `false`를 반환하면(Phase 6까지는 오류만 띄웠던 분기) 재고는 변경하지 않은 채 주문 상태를 `RESERVED → PRODUCING`으로 전환하고 즉시 `Save()`한다.
+- **생산 큐는 별도 파일/스키마로 관리하지 않는다.** `data/orders.json`에 저장된 `PRODUCING` 상태 주문들을 조회 시점마다 `orderedAt` 오름차순(FIFO)으로 정렬해 그때그때 구성한다 — `OrderRepository::GetProductionQueue()`가 `FindByStatus(PRODUCING)` 결과를 `orderedAt` 문자열 비교로 `stable_sort`해 반환한다. 이 방식은 프로그램을 껐다 켜도 큐 순서가 그대로 복원되게 한다.
+- **재고 충분/부족 케이스의 결과 출력은 별도 함수로 분리**한다: `ShowOrderApproved`(재고 충분 → `CONFIRMED`)와 `ShowOrderProducing`(재고 부족 → `PRODUCING`)를 구분해 사용자에게 서로 다른 상태 전환임을 명확히 알린다.
+- **"생산 라인" 메뉴는 서브메뉴 없이 메인 메뉴 `[3]`에서 곧바로 대기 큐 목록만 출력**하고 메인 메뉴로 복귀한다 (`시료 조회`와 동일한 "조회 후 즉시 복귀" 패턴). 큐 목록 표는 기존 `PrintOrderTableHeader`/`PrintOrderRow`를 그대로 재사용해 주문 목록과 포맷을 공유한다. Phase 9에서 "현재 처리 중" 화면이 추가되면 그때 서브메뉴로 확장한다.
+- **Phase 7 완료 후 추가 개발 없이 사용자가 직접 검토한다.** 검토가 끝나기 전까지 Phase 8 이후 작업을 임의로 진행하지 않는다.

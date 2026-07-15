@@ -10,6 +10,7 @@ void ConsoleView::ShowMainMenu()
     std::cout << "=====================================\n";
     std::cout << "[1] 시료 관리\n";
     std::cout << "[2] 주문\n";
+    std::cout << "[3] 생산 라인\n";
     std::cout << "[0] 종료\n";
     std::cout << "선택 > ";
 }
@@ -230,4 +231,28 @@ void ConsoleView::ShowOrderApproved(const Order& order, const Sample& sample)
         << ", 상태: " << ToString(order.GetStatus())
         << ", 차감된 재고: " << order.GetQuantity()
         << ", 남은 재고(" << sample.GetId() << "): " << sample.GetStock() << "\n";
+}
+
+void ConsoleView::ShowOrderProducing(const Order& order, const Sample& sample)
+{
+    int shortage = order.GetQuantity() - sample.GetStock();
+    std::cout << "\n재고 부족으로 생산 큐에 등록되었습니다. 주문ID: " << order.GetOrderId()
+        << ", 상태: " << ToString(order.GetStatus())
+        << ", 현재 재고(" << sample.GetId() << "): " << sample.GetStock()
+        << ", 부족 수량: " << shortage << "\n";
+}
+
+void ConsoleView::ShowProductionQueue(const std::vector<const Order*>& queue)
+{
+    std::cout << "\n생산 대기 큐 (총 " << queue.size() << "건, FIFO 순)\n";
+    if (queue.empty())
+    {
+        std::cout << "대기 중인 생산 큐가 없습니다.\n";
+        return;
+    }
+    PrintOrderTableHeader();
+    for (const auto* order : queue)
+    {
+        PrintOrderRow(*order);
+    }
 }

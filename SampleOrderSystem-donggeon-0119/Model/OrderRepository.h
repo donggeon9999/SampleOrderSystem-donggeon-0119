@@ -14,6 +14,7 @@ public:
     const std::vector<Order>& GetAll() const;
     std::vector<const Order*> FindByStatus(OrderStatus status) const;
     Order* FindById(const std::string& orderId);
+    std::vector<const Order*> GetProductionQueue() const;
 
     void Save() const;
 

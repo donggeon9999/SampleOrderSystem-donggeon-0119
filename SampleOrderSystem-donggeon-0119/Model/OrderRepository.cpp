@@ -109,3 +109,14 @@ Order* OrderRepository::FindById(const std::string& orderId)
     }
     return nullptr;
 }
+
+std::vector<const Order*> OrderRepository::GetProductionQueue() const
+{
+    std::vector<const Order*> queue = FindByStatus(OrderStatus::PRODUCING);
+    std::stable_sort(queue.begin(), queue.end(),
+        [](const Order* a, const Order* b)
+        {
+            return a->GetOrderedAt() < b->GetOrderedAt();
+        });
+    return queue;
+}

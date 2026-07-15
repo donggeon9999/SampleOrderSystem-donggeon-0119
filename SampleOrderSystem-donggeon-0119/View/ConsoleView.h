@@ -46,6 +46,10 @@ public:
     // 주문 승인
     std::string PromptOrderIdToApprove();
     void ShowOrderApproved(const Order& order, const Sample& sample);
+    void ShowOrderProducing(const Order& order, const Sample& sample);
+
+    // 생산 라인
+    void ShowProductionQueue(const std::vector<const Order*>& queue);
 
 private:
     // 시료 목록/검색 결과가 공유하는 표 출력 헬퍼
