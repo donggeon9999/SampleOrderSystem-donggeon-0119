@@ -131,7 +131,23 @@
     </Link>
   </ItemDefinitionGroup>
 
-  <ItemGroup></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Model\OrderStatus.cpp" />
+    <ClCompile Include="Model\Sample.cpp" />
+    <ClCompile Include="Model\SampleRepository.cpp" />
+    <ClCompile Include="Model\Order.cpp" />
+    <ClCompile Include="View\ConsoleView.cpp" />
+    <ClCompile Include="Controller\AppController.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Model\OrderStatus.h" />
+    <ClInclude Include="Model\Sample.h" />
+    <ClInclude Include="Model\SampleRepository.h" />
+    <ClInclude Include="Model\Order.h" />
+    <ClInclude Include="View\ConsoleView.h" />
+    <ClInclude Include="Controller\AppController.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
