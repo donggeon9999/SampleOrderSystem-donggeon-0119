@@ -1,7 +1,8 @@
 ﻿#include "AppController.h"
 
-AppController::AppController(SampleRepository& sampleRepository, ConsoleView& view)
+AppController::AppController(SampleRepository& sampleRepository, OrderRepository& orderRepository, ConsoleView& view)
     : sampleRepository(sampleRepository)
+    , orderRepository(orderRepository)
     , view(view)
 {
 }
@@ -16,6 +17,10 @@ void AppController::Run()
         if (choice == 1)
         {
             HandleSampleMenu();
+        }
+        else if (choice == 2)
+        {
+            HandleOrderMenu();
         }
         else if (choice == 0)
         {
@@ -94,4 +99,64 @@ void AppController::HandleSearchSample()
     std::string keyword = view.PromptSearchKeyword();
     auto results = sampleRepository.FindByNameKeyword(keyword);
     view.ShowSampleSearchResults(results, keyword);
+}
+
+void AppController::HandleOrderMenu()
+{
+    while (true)
+    {
+        view.ShowOrderMenu();
+        int choice = view.ReadOrderMenuChoice();
+
+        if (choice == 1)
+        {
+            HandleCreateOrder();
+        }
+        else if (choice == 2)
+        {
+            HandleListReservedOrders();
+        }
+        else if (choice == 0)
+        {
+            return;
+        }
+        else
+        {
+            view.ShowError("잘못된 선택입니다.");
+        }
+    }
+}
+
+void AppController::HandleCreateOrder()
+{
+    std::string sampleId = view.PromptSampleIdForOrder();
+    Sample* sample = sampleRepository.FindById(sampleId);
+    if (!sample)
+    {
+        view.ShowError("존재하지 않는 시료 ID입니다.");
+        return;
+    }
+
+    std::string customerName = view.PromptCustomerName();
+    if (customerName.empty())
+    {
+        view.ShowError("고객명은 비어 있을 수 없습니다.");
+        return;
+    }
+
+    int quantity = view.PromptOrderQuantity();
+    if (quantity <= 0)
+    {
+        view.ShowError("주문 수량은 0보다 커야 합니다.");
+        return;
+    }
+
+    Order& order = orderRepository.Add(sampleId, customerName, quantity);
+    view.ShowOrderCreated(order);
+}
+
+void AppController::HandleListReservedOrders()
+{
+    auto reserved = orderRepository.FindByStatus(OrderStatus::RESERVED);
+    view.ShowOrderList(reserved);
 }

@@ -1,11 +1,12 @@
 ﻿#pragma once
 #include "../Model/SampleRepository.h"
+#include "../Model/OrderRepository.h"
 #include "../View/ConsoleView.h"
 
 class AppController
 {
 public:
-    AppController(SampleRepository& sampleRepository, ConsoleView& view);
+    AppController(SampleRepository& sampleRepository, OrderRepository& orderRepository, ConsoleView& view);
 
     void Run();
 
@@ -15,6 +16,11 @@ private:
     void HandleListSample();
     void HandleSearchSample();
 
+    void HandleOrderMenu();
+    void HandleCreateOrder();
+    void HandleListReservedOrders();
+
     SampleRepository& sampleRepository;
+    OrderRepository& orderRepository;
     ConsoleView& view;
 };

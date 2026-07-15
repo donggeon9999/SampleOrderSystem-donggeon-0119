@@ -14,6 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `docs/PLAN.md`에 정의된 16개 Phase를 순서대로 구현한다. **각 Phase는 종료 시점에 빌드한 콘솔 앱을 사람이 직접 실행/조작해 해당 Phase에서 추가된 기능을 눈으로 확인할 수 있어야 한다** — 이것이 다음 Phase로 넘어가는 조건이다. 구현 전에는 `docs/design/phaseN.md`에 설계를 먼저 작성해 리뷰를 받는다(예: `docs/design/phase1.md`).
 
+
+
 ## PoC 재활용 정책
 
 `[미션1] PoC 개발`에서 만든 4개 개별 저장소를 코드 이식(복사 후 어댑트) 방식으로 흡수한다 (서브모듈/서브트리 사용 안 함, 최종 산출물은 단일 `.vcxproj` 프로젝트이므로).
@@ -46,3 +48,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **빈 키워드 검색은 별도로 막지 않는다** — 모든 이름이 빈 문자열을 포함하므로 결과적으로 전체 목록과 동일하게 나온다.
 - `SampleRepository::FindByNameKeyword`는 조회 전용이므로 `FindById`(비-const, 재고 변경용)와 달리 **`const Sample*`를 반환**해 데이터를 바꾸지 않는다는 의도를 코드로 드러낸다.
 - `ConsoleView`의 표 출력 로직은 `PrintSampleTableHeader`/`PrintSampleRow` private 헬퍼로 분리해 시료 목록과 검색 결과가 동일한 표 포맷을 공유한다.
+
+## Phase 3 설계 확정 사항 (`docs/design/phase3.md`)
+
+- **데이터 파일 위치는 저장소 루트의 `data/` 폴더로 확정**한다. 실행 파일(`x64/Debug/*.exe`)의 작업 디렉터리에서 상위로 올라가며 `.sln` 파일이 있는 폴더(저장소 루트)를 찾아 그 아래 `data/`를 사용한다(`DataPathResolver::ResolveDataDirectory`). 루트를 못 찾으면 현재 작업 디렉터리 아래 `data/`로 대체한다. 실행 파일 바로 옆에 두는 방식은 빌드 구성(Debug/Release, x64/Win32)마다 데이터가 분리되고 이후 모니터링(Phase 13)·더미 데이터 생성(Phase 14)과 데이터를 공유하기 어려워 채택하지 않았다.
+- **JSON 파일이 없으면(최초 실행) 오류가 아니라 빈 목록으로 시작**하고, 첫 등록 시 파일이 새로 생성된다. **JSON이 손상된 경우** 콘솔에 경고를 출력하고 빈 목록으로 계속 진행한다 — 단, 이 상태에서 등록을 진행하면 손상된 원본 파일이 새 내용으로 덮어써진다(PoC 범위에서는 백업/복구를 다루지 않음).
+- **시료 ID 자동 채번은 로드된 데이터의 최대 번호+1부터 이어간다.** 재시작 후에도 `S-001`처럼 과거에 쓰인 번호가 재사용되지 않도록 로드 시점에 `nextSampleNumber`를 복구한다.
+- `SampleRepository`의 public 시그니처(`Add`, `GetAll`, `FindById`, `FindByNameKeyword`)는 파일 기반으로 바뀐 뒤에도 유지되어 `Controller`/`View`는 변경하지 않는다. `Util/DataPathResolver`와 JSON 직렬화 패턴(`Util/SampleJsonUtil`)은 Phase 5(Order 영속성)·Phase 13(모니터링)·Phase 14(더미 데이터)에서도 동일하게 재사용한다.
+
+## Phase 4 설계 확정 사항 (`docs/design/phase4.md`)
+
+- **주문 ID는 `O-001`부터 자동 채번**한다. `Sample`의 `S-001` 채번 규칙과 동일한 패턴(`OrderRepository` 내부 `nextOrderNumber`)을 따르며, 사용자가 직접 입력하지 않는다.
+- **`OrderRepository`는 이번 Phase에서 인메모리로 구현**한다 (파일 영속성은 Phase 5). Phase 5에서 파일 기반으로 교체될 때도 public 시그니처(`Add`, `GetAll`, `FindByStatus`)는 그대로 유지해 `Controller`/`View`가 영향받지 않도록 한다 — `SampleRepository`가 Phase 1→3에서 거친 것과 동일한 경로.
+- **존재하지 않는 시료 ID로 주문 시도 시**: `AppController`가 `sampleRepository.FindById(sampleId)`로 먼저 존재를 확인하고, 없으면 오류 메시지를 띄운 뒤 주문을 생성하지 않는다.
+- **주문 수량은 0 이하이면 오류 처리**한다. 재고와 비교하는 검증(재고 부족 판단)은 하지 않는다 — 이는 Phase 6~7(승인 처리)의 책임이며 Phase 4는 접수만 담당한다.
+- **고객명은 빈 문자열이면 오류 처리**한다 (시료명 검증과 동일한 패턴).
+- **"주문 승인/거절" 메뉴는 이번 Phase에서 목록 조회까지만 노출**한다. 메인 메뉴에는 통합된 `[2] 주문`만 추가하고, 하위 서브메뉴에는 `[1] 주문 접수`, `[2] 접수된 주문 목록`만 표시한다 — "메인 메뉴에는 실제로 구현된 기능만 노출한다"는 원칙에 따라 승인/거절 항목은 해당 로직이 만들어지는 Phase 6/8에서 추가한다.
+- `FindByStatus(OrderStatus)`는 조회 전용이므로 `const Order*`를 반환한다 (`SampleRepository::FindByNameKeyword`와 동일한 의도).

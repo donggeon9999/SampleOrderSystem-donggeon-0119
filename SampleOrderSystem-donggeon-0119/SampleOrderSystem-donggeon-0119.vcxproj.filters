@@ -22,6 +22,9 @@
     <Filter Include="Controller">
       <UniqueIdentifier>{1a1a1a1a-0003-4000-8000-000000000003}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Util">
+      <UniqueIdentifier>{1a1a1a1a-0004-4000-8000-000000000004}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -39,11 +42,20 @@
     <ClCompile Include="Model\Order.cpp">
       <Filter>Model</Filter>
     </ClCompile>
+    <ClCompile Include="Model\OrderRepository.cpp">
+      <Filter>Model</Filter>
+    </ClCompile>
     <ClCompile Include="View\ConsoleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="Controller\AppController.cpp">
       <Filter>Controller</Filter>
+    </ClCompile>
+    <ClCompile Include="Util\DataPathResolver.cpp">
+      <Filter>Util</Filter>
+    </ClCompile>
+    <ClCompile Include="Util\SampleJsonUtil.cpp">
+      <Filter>Util</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -59,11 +71,20 @@
     <ClInclude Include="Model\Order.h">
       <Filter>Model</Filter>
     </ClInclude>
+    <ClInclude Include="Model\OrderRepository.h">
+      <Filter>Model</Filter>
+    </ClInclude>
     <ClInclude Include="View\ConsoleView.h">
       <Filter>View</Filter>
     </ClInclude>
     <ClInclude Include="Controller\AppController.h">
       <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\DataPathResolver.h">
+      <Filter>Util</Filter>
+    </ClInclude>
+    <ClInclude Include="Util\SampleJsonUtil.h">
+      <Filter>Util</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

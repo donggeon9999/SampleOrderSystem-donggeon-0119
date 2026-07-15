@@ -9,6 +9,7 @@ void ConsoleView::ShowMainMenu()
     std::cout << " 반도체 시료 생산주문관리 시스템\n";
     std::cout << "=====================================\n";
     std::cout << "[1] 시료 관리\n";
+    std::cout << "[2] 주문\n";
     std::cout << "[0] 종료\n";
     std::cout << "선택 > ";
 }
@@ -134,4 +135,83 @@ void ConsoleView::PrintSampleRow(const Sample& sample)
         << std::setw(16) << sample.GetAvgProductionTimeMin()
         << std::setw(8) << sample.GetYieldRate()
         << std::setw(8) << sample.GetStock() << "\n";
+}
+
+void ConsoleView::ShowOrderMenu()
+{
+    std::cout << "\n[주문]\n";
+    std::cout << "[1] 주문 접수  [2] 접수된 주문 목록  [0] 뒤로\n";
+    std::cout << "선택 > ";
+}
+
+int ConsoleView::ReadOrderMenuChoice()
+{
+    return ReadMenuChoice();
+}
+
+std::string ConsoleView::PromptSampleIdForOrder()
+{
+    std::cout << "시료 ID > ";
+    std::string sampleId;
+    std::getline(std::cin, sampleId);
+    return sampleId;
+}
+
+std::string ConsoleView::PromptCustomerName()
+{
+    std::cout << "고객명 > ";
+    std::string customerName;
+    std::getline(std::cin, customerName);
+    return customerName;
+}
+
+int ConsoleView::PromptOrderQuantity()
+{
+    std::cout << "주문 수량 > ";
+    int value = -1;
+    if (!(std::cin >> value))
+    {
+        std::cin.clear();
+        value = -1;
+    }
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
+    return value;
+}
+
+void ConsoleView::ShowOrderCreated(const Order& order)
+{
+    std::cout << "\n주문 접수 완료. 주문ID: " << order.GetOrderId()
+        << ", 상태: " << ToString(order.GetStatus()) << "\n";
+}
+
+void ConsoleView::ShowOrderList(const std::vector<const Order*>& orders)
+{
+    std::cout << "\n접수된 주문 목록 (총 " << orders.size() << "건)\n";
+    PrintOrderTableHeader();
+    for (const auto* order : orders)
+    {
+        PrintOrderRow(*order);
+    }
+}
+
+void ConsoleView::PrintOrderTableHeader()
+{
+    std::cout << std::left
+        << std::setw(9) << "주문ID"
+        << std::setw(9) << "시료ID"
+        << std::setw(16) << "고객명"
+        << std::setw(7) << "수량"
+        << std::setw(12) << "상태"
+        << std::setw(20) << "접수시각" << "\n";
+}
+
+void ConsoleView::PrintOrderRow(const Order& order)
+{
+    std::cout << std::left
+        << std::setw(9) << order.GetOrderId()
+        << std::setw(9) << order.GetSampleId()
+        << std::setw(16) << order.GetCustomerName()
+        << std::setw(7) << order.GetQuantity()
+        << std::setw(12) << ToString(order.GetStatus())
+        << std::setw(20) << order.GetOrderedAt() << "\n";
 }

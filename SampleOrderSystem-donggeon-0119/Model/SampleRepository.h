@@ -1,13 +1,16 @@
-﻿#pragma once
+#pragma once
+#include <filesystem>
 #include <string>
 #include <vector>
 #include "Sample.h"
 
-// Phase 3에서 파일 기반 영속성으로 내부 구현이 교체될 예정이므로,
-// public 인터페이스(시그니처)는 유지한 채 구현만 바뀔 수 있어야 한다.
+// public 인터페이스(시그니처)는 Phase 1~2와 동일하게 유지한 채,
+// 내부 저장소만 파일(JSON) 기반으로 구현한다.
 class SampleRepository
 {
 public:
+    explicit SampleRepository(std::filesystem::path filePath);
+
     Sample& Add(const std::string& name, double avgProductionTimeMin, double yieldRate);
 
     const std::vector<Sample>& GetAll() const;
@@ -17,8 +20,12 @@ public:
     std::vector<const Sample*> FindByNameKeyword(const std::string& keyword) const;
 
 private:
+    std::filesystem::path filePath;
     std::vector<Sample> samples;
     int nextSampleNumber = 1;
 
     std::string GenerateNextId();
+    void Load();
+    void Save() const;
+    void RecoverNextSampleNumberFromLoadedData();
 };

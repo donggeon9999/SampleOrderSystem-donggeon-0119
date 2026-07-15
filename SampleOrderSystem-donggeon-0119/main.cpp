@@ -1,12 +1,16 @@
 #include "Model/SampleRepository.h"
+#include "Model/OrderRepository.h"
+#include "Util/DataPathResolver.h"
 #include "View/ConsoleView.h"
 #include "Controller/AppController.h"
 
 int main()
 {
-    SampleRepository sampleRepository;
+    std::filesystem::path dataDir = DataPathResolver::ResolveDataDirectory();
+    SampleRepository sampleRepository(dataDir / "samples.json");
+    OrderRepository orderRepository;
     ConsoleView view;
-    AppController controller(sampleRepository, view);
+    AppController controller(sampleRepository, orderRepository, view);
 
     controller.Run();
 
