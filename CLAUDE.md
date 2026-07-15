@@ -73,3 +73,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **데이터 파일 위치는 `data/orders.json`**이며 `Util/DataPathResolver::ResolveDataDirectory()`를 그대로 재사용한다. 파일이 없으면 빈 목록으로 시작, 손상된 경우 경고 출력 후 빈 목록으로 진행한다 (Phase 3의 `samples.json` 정책과 동일 — 백업/복구는 다루지 않음).
 - **`Util/OrderJsonUtil`은 `Util/SampleJsonUtil`과 동일한 스타일**(외부 라이브러리 없는 수제 파서/직렬화기, 고정 스키마)로 작성한다. `status` 필드는 문자열로 저장하며 기존 `OrderStatus.h`의 `ToString`/`OrderStatusFromString`을 그대로 재사용한다 (별도 변환 로직을 새로 만들지 않는다).
 - **상태를 변경하는 로직(Phase 6~8의 승인/거절)이 추가될 때는 반드시 `Save()`를 다시 호출**해 파일에 반영해야 한다 — `Add()`의 즉시-저장 원칙을 상태 변경에도 동일하게 적용한다.
+
+## Phase 6 설계 확정 사항 (`docs/design/phase6.md`)
+
+- **`SampleRepository::Save()`, `OrderRepository::Save()`는 `public`으로 노출**한다. `FindById`가 원래 "재고 차감/상태 변경용으로 포인터를 반환한다"는 의도로 설계되어 있었으므로(Phase 1), `Controller`가 포인터로 값을 직접 바꾼 뒤 명시적으로 `Save()`를 호출하는 방식을 채택한다 (변경+저장을 캡슐화한 전용 메서드를 별도로 만들지 않음 — 과설계로 판단).
+- **`OrderRepository`에 `Order* FindById(const std::string& orderId)`를 추가**한다. `SampleRepository::FindById`와 동일한 패턴(비-const, 상태 변경용)이다.
+- **주문 승인 대상은 목록을 먼저 보여준 뒤 주문ID를 타이핑으로 직접 입력**받는다 (번호 선택 방식이 아니라, 기존 `PromptSampleIdForOrder()`와 동일한 ID 직접 입력 패턴).
+- **재고가 부족하면**: `Sample::RemoveStock(quantity)`가 반환하는 `false`를 그대로 활용해 재고/주문 상태를 변경하지 않고 오류 메시지만 띄운다 ("생산 큐 등록 기능은 Phase 7에서 지원됩니다"). **이 분기는 Phase 7에서 생산 큐 등록 + `PRODUCING` 전환 로직으로 통째로 교체될 예정**이다.
+- **이미 처리된 주문(= `RESERVED`가 아닌 주문) 또는 존재하지 않는 주문ID로 승인 시도 시**: "이미 처리되었거나 존재하지 않는 주문입니다." 오류로 통합 처리한다 (사용자 입장에서 둘 다 "지금 승인할 수 없는 주문"이라는 점이 동일하기 때문).
+- 시료를 찾을 수 없는 경우(이론상 도달하지 않음 — 시료 삭제 기능 없음)도 방어적으로 오류 처리한다.

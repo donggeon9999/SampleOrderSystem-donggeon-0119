@@ -13,6 +13,9 @@ public:
 
     const std::vector<Order>& GetAll() const;
     std::vector<const Order*> FindByStatus(OrderStatus status) const;
+    Order* FindById(const std::string& orderId);
+
+    void Save() const;
 
 private:
     std::filesystem::path filePath;
@@ -21,6 +24,5 @@ private:
 
     std::string GenerateNextId();
     void Load();
-    void Save() const;
     void RecoverNextOrderNumberFromLoadedData();
 };

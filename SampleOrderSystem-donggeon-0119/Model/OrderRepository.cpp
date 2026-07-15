@@ -97,3 +97,15 @@ std::vector<const Order*> OrderRepository::FindByStatus(OrderStatus status) cons
     }
     return result;
 }
+
+Order* OrderRepository::FindById(const std::string& orderId)
+{
+    for (auto& order : orders)
+    {
+        if (order.GetOrderId() == orderId)
+        {
+            return &order;
+        }
+    }
+    return nullptr;
+}

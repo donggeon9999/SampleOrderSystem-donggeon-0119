@@ -19,6 +19,8 @@ public:
     // 이름에 keyword가 대소문자 무시하고 포함되는 시료들을 반환한다 (조회 전용이므로 const 포인터)
     std::vector<const Sample*> FindByNameKeyword(const std::string& keyword) const;
 
+    void Save() const;
+
 private:
     std::filesystem::path filePath;
     std::vector<Sample> samples;
@@ -26,6 +28,5 @@ private:
 
     std::string GenerateNextId();
     void Load();
-    void Save() const;
     void RecoverNextSampleNumberFromLoadedData();
 };

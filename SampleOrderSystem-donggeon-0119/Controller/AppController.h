@@ -19,6 +19,7 @@ private:
     void HandleOrderMenu();
     void HandleCreateOrder();
     void HandleListReservedOrders();
+    void HandleApproveOrder();
 
     SampleRepository& sampleRepository;
     OrderRepository& orderRepository;

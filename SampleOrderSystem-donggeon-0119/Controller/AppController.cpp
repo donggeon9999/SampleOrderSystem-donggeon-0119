@@ -116,6 +116,10 @@ void AppController::HandleOrderMenu()
         {
             HandleListReservedOrders();
         }
+        else if (choice == 3)
+        {
+            HandleApproveOrder();
+        }
         else if (choice == 0)
         {
             return;
@@ -159,4 +163,36 @@ void AppController::HandleListReservedOrders()
 {
     auto reserved = orderRepository.FindByStatus(OrderStatus::RESERVED);
     view.ShowOrderList(reserved);
+}
+
+void AppController::HandleApproveOrder()
+{
+    HandleListReservedOrders();
+
+    std::string orderId = view.PromptOrderIdToApprove();
+    Order* order = orderRepository.FindById(orderId);
+    if (!order || order->GetStatus() != OrderStatus::RESERVED)
+    {
+        view.ShowError("이미 처리되었거나 존재하지 않는 주문입니다.");
+        return;
+    }
+
+    Sample* sample = sampleRepository.FindById(order->GetSampleId());
+    if (!sample)
+    {
+        view.ShowError("주문에 연결된 시료를 찾을 수 없습니다.");
+        return;
+    }
+
+    if (!sample->RemoveStock(order->GetQuantity()))
+    {
+        view.ShowError("재고가 부족합니다. 생산 큐 등록 기능은 Phase 7에서 지원됩니다.");
+        return;
+    }
+
+    sampleRepository.Save();
+    order->SetStatus(OrderStatus::CONFIRMED);
+    orderRepository.Save();
+
+    view.ShowOrderApproved(*order, *sample);
 }

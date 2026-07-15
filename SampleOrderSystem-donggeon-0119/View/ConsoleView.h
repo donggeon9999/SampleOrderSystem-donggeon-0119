@@ -43,6 +43,10 @@ public:
     void ShowOrderCreated(const Order& order);
     void ShowOrderList(const std::vector<const Order*>& orders);
 
+    // 주문 승인
+    std::string PromptOrderIdToApprove();
+    void ShowOrderApproved(const Order& order, const Sample& sample);
+
 private:
     // 시료 목록/검색 결과가 공유하는 표 출력 헬퍼
     void PrintSampleTableHeader();
